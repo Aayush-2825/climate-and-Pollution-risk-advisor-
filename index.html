@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate & Pollution Risk Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Climate & Pollution Risk Advisor</h1>
+                <div class="header-info">
+                    <div class="current-time" id="currentTime"></div>
+                    <div class="system-status">
+                        <span class="status-dot online"></span>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-section="dashboard">
+                        <span class="nav-icon">🏠</span>
+                        Dashboard
+                    </li>
+                    <li class="nav-item" data-section="climate">
+                        <span class="nav-icon">🌤️</span>
+                        Climate Monitoring
+                    </li>
+                    <li class="nav-item" data-section="pollution">
+                        <span class="nav-icon">🏭</span>
+                        Pollution Monitoring
+                    </li>
+                    <li class="nav-item" data-section="risk">
+                        <span class="nav-icon">⚠️</span>
+                        Risk Assessment
+                    </li>
+                    <li class="nav-item" data-section="alerts">
+                        <span class="nav-icon">🚨</span>
+                        Alerts
+                    </li>
+                    <li class="nav-item" data-section="settings">
+                        <span class="nav-icon">⚙️</span>
+                        Settings
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="content-section active">
+                    <!-- System Status Bar -->
+                    <div class="status-bar">
+                        <div class="status-item">
+                            <span class="status-label">Online Sensors:</span>
+                            <span class="status-value" id="onlineSensors">118/125</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Data Streams:</span>
+                            <span class="status-value" id="dataStreams">45</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Active Alerts:</span>
+                            <span class="status-value alert-count" id="activeAlerts">3</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Last Update:</span>
+                            <span class="status-value" id="lastUpdate">23:33:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Key Metrics Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Air Quality Index</h3>
+                                <span class="metric-icon">🌬️</span>
+                            </div>
+                            <div class="metric-value" id="currentAQI">85</div>
+                            <div class="metric-label moderate">Moderate</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Temperature</h3>
+                                <span class="metric-icon">🌡️</span>
+                            </div>
+                            <div class="metric-value" id="currentTemp">22.5°C</div>
+                            <div class="metric-label">Humidity: <span id="currentHumidity">68%</span></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>UV Index</h3>
+                                <span class="metric-icon">☀️</span>
+                            </div>
+                            <div class="metric-value" id="currentUV">6</div>
+                            <div class="metric-label high">High</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Wind Speed</h3>
+                                <span class="metric-icon">💨</span>
+                            </div>
+                            <div class="metric-value" id="currentWind">12.3 km/h</div>
+                            <div class="metric-label">SW <span id="windDirection">245°</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Air Quality Trends (24h)</h3>
+                                <div class="chart-controls">
+                                    <select class="time-selector" id="aqTimeSelector">
+                                        <option value="24h">24 Hours</option>
+                                        <option value="7d">7 Days</option>
+                                        <option value="30d">30 Days</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="airQualityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Weather Conditions</h3>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="weatherChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container full-width">
+                            <div class="chart-header">
+                                <h3>Sensor Locations & Air Quality Map</h3>
+                            </div>
+                            <div id="mapContainer" style="height: 400px; width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Weather Forecast -->
+                    <div class="forecast-section">
+                        <h3>7-Day Weather Forecast</h3>
+                        <div class="forecast-grid" id="forecastGrid"></div>
+                    </div>
+                </section>
+
+                <!-- Climate Monitoring Section -->
+                <section id="climate" class="content-section">
+                    <h2>Climate Monitoring</h2>
+                    <div class="climate-grid">
+                        <div class="climate-card">
+                            <h3>Current Conditions</h3>
+                            <div class="climate-metrics">
+                                <div class="climate-item">
+                                    <span class="label">Temperature:</span>
+                                    <span class="value">22.5°C</span>
+                                </div>
+                                <div class="climate-item">
+                                    <span class="label">Pressure:</span>
+                                    <span class="value">1013.2 hPa</span>
+                                </div>
+                                <div class="climate-item">
+                                    <span class="label">Visibility:</span>
+                                    <span class="value">8.5 km</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="climate-card">
+                            <h3>Extreme Weather Alerts</h3>
+                            <div id="weatherAlerts"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pollution Monitoring Section -->
+                <section id="pollution" class="content-section">
+                    <h2>Pollution Monitoring</h2>
+                    <div class="pollution-grid">
+                        <div class="pollutant-card">
+                            <h3>PM2.5</h3>
+                            <div class="gauge-container">
+                                <canvas id="pm25Gauge" width="150" height="150"></canvas>
+                            </div>
+                            <div class="pollutant-value">25.3 μg/m³</div>
+                        </div>
+                        <div class="pollutant-card">
+                            <h3>PM10</h3>
+                            <div class="gauge-container">
+                                <canvas id="pm10Gauge" width="150" height="150"></canvas>
+                            </div>
+                            <div class="pollutant-value">45.2 μg/m³</div>
+                        </div>
+                        <div class="pollutant-card">
+                            <h3>NO₂</h3>
+                            <div class="gauge-container">
+                                <canvas id="no2Gauge" width="150" height="150"></canvas>
+                            </div>
+                            <div class="pollutant-value">42.1 μg/m³</div>
+                        </div>
+                        <div class="pollutant-card">
+                            <h3>O₃</h3>
+                            <div class="gauge-container">
+                                <canvas id="o3Gauge" width="150" height="150"></canvas>
+                            </div>
+                            <div class="pollutant-value">78.5 μg/m³</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Risk Assessment Section -->
+                <section id="risk" class="content-section">
+                    <h2>Risk Assessment</h2>
+                    <div class="risk-grid">
+                        <div class="risk-card">
+                            <h3>Health Risk Assessment</h3>
+                            <div class="risk-level moderate">Moderate</div>
+                            <div class="risk-details">
+                                <p>Air quality levels may affect sensitive individuals. Consider reducing outdoor activities during peak pollution hours.</p>
+                            </div>
+                        </div>
+                        <div class="risk-card">
+                            <h3>Economic Risk</h3>
+                            <div class="risk-level low">Low</div>
+                            <div class="risk-details">
+                                <p>Current environmental conditions pose minimal economic risk to the region.</p>
+                            </div>
+                        </div>
+                        <div class="risk-card">
+                            <h3>Environmental Risk</h3>
+                            <div class="risk-level moderate">Moderate</div>
+                            <div class="risk-details">
+                                <p>Some ecosystem stress indicators detected. Monitoring biodiversity impacts.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recommendations-section">
+                        <h3>Adaptation Recommendations</h3>
+                        <ul id="recommendationsList"></ul>
+                    </div>
+                </section>
+
+                <!-- Alerts Section -->
+                <section id="alerts" class="content-section">
+                    <h2>Active Alerts</h2>
+                    <div class="alerts-container" id="alertsContainer"></div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings" class="content-section">
+                    <h2>Settings</h2>
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>Notification Preferences</h3>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" checked> Air Quality Alerts
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" checked> Weather Warnings
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox"> Health Recommendations
+                                </label>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <h3>Display Options</h3>
+                            <div class="setting-item">
+                                <label>Units:</label>
+                                <select class="form-control">
+                                    <option>Metric</option>
+                                    <option>Imperial</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>Update Frequency:</label>
+                                <select class="form-control">
+                                    <option>5 seconds</option>
+                                    <option>30 seconds</option>
+                                    <option>1 minute</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
